@@ -1,0 +1,29 @@
+{
+  "name": "ws-api-setup",
+  "version": "1.0.0",
+  "description": "Automate Google Workspace API setup for developers",
+  "type": "module",
+  "bin": {
+    "ws-api-setup": "./dist/index.js"
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "start": "node dist/index.js"
+  },
+  "keywords": ["google", "workspace", "gcloud", "oauth", "api", "setup", "cli"],
+  "license": "MIT",
+  "dependencies": {
+    "@inquirer/prompts": "^7.0.0",
+    "chalk": "^5.3.0",
+    "execa": "^9.5.0",
+    "open": "^10.1.0",
+    "ora": "^8.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsup": "^8.3.0",
+    "typescript": "^5.6.0"
+  }
+}
