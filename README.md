@@ -115,7 +115,7 @@ creds = Credentials.from_authorized_user_file('token.json')
 ## Development
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/ws-api-setup.git
+git clone https://github.com/mapsguy/ws-api-setup.git
 cd ws-api-setup
 npm install
 npm run build
