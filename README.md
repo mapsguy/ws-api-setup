@@ -1,22 +1,48 @@
 # ws-api-setup
 
-Automate Google Workspace API setup for developers. One command to go from zero to a fully configured GCP project with all Workspace APIs enabled and OAuth credentials ready.
+**Zero to Google Workspace API in one command.** No more clicking through 16 pages of Cloud Console to enable APIs one by one.
 
-## What it does
-
-1. **Checks for gcloud CLI** — offers to install if missing
-2. **Authenticates** — runs `gcloud auth login` if needed
-3. **Creates/selects GCP project** — interactive picker or `--project` flag
-4. **Checks billing** — warns if not enabled
-5. **Enables 14 Workspace APIs** — Gmail, Drive, Calendar, Docs, Sheets, Slides, People, Tasks, Admin SDK, Chat, Forms, Keep, Apps Script, Classroom
-6. **Configures OAuth consent screen** — sets app name and support email
-7. **Creates OAuth 2.0 credentials** — Desktop app type, saves `credentials.json`
-8. **Optional OAuth flow** — gets refresh token, saves `token.json`
-
-## Install & Run
+## Quick Start
 
 ```bash
-# Run directly with npx (no install needed)
+npx ws-api-setup init
+```
+
+That's it. The CLI walks you through everything:
+
+1. Checks for `gcloud` CLI (installs if missing)
+2. Logs you into Google Cloud
+3. Creates a GCP project (or uses an existing one)
+4. Enables **all 14 Workspace APIs** in one shot
+5. Sets up the OAuth consent screen
+6. Creates OAuth 2.0 credentials (`credentials.json`)
+7. Optionally runs the OAuth flow to get a refresh token (`token.json`)
+
+## What APIs?
+
+All of them:
+
+| API | Service |
+|-----|---------|
+| Gmail | `gmail.googleapis.com` |
+| Google Drive | `drive.googleapis.com` |
+| Google Calendar | `calendar-json.googleapis.com` |
+| Google Docs | `docs.googleapis.com` |
+| Google Sheets | `sheets.googleapis.com` |
+| Google Slides | `slides.googleapis.com` |
+| Google People (Contacts) | `people.googleapis.com` |
+| Google Tasks | `tasks.googleapis.com` |
+| Admin SDK | `admin.googleapis.com` |
+| Google Chat | `chat.googleapis.com` |
+| Google Forms | `forms.googleapis.com` |
+| Google Keep | `keep.googleapis.com` |
+| Apps Script | `script.googleapis.com` |
+| Google Classroom | `classroom.googleapis.com` |
+
+## Installation
+
+```bash
+# Run directly (no install)
 npx ws-api-setup init
 
 # Or install globally
@@ -29,43 +55,84 @@ ws-api-setup init
 ```
 ws-api-setup init [options]
 
---project <id>       Use a specific GCP project
---output-dir <dir>   Where to save credentials (default: current directory)
---non-interactive    Skip all prompts (for CI/automation)
---help, -h           Show help
---version, -v        Show version
+  --project <id>       Use a specific GCP project (skip project selection)
+  --output-dir <dir>   Where to save credentials.json (default: .)
+  --non-interactive    Skip all prompts (great for CI)
+  --verbose            Log every gcloud command and API call (for debugging)
+  --help, -h           Show help
+  --version, -v        Show version
 ```
 
 ## Examples
 
 ```bash
-# Interactive setup (recommended for first time)
+# First time? Just run it interactively
 ws-api-setup init
 
-# Non-interactive with specific project
-ws-api-setup init --non-interactive --project my-workspace-app
+# Already have a project?
+ws-api-setup init --project my-workspace-app
 
-# Save credentials to a specific directory
-ws-api-setup init --output-dir ./config
+# CI/automation mode
+ws-api-setup init --non-interactive --project my-workspace-app --output-dir ./config
+
+# Something stuck? See what's happening
+ws-api-setup init --verbose
 ```
 
 ## Prerequisites
 
-- [Google Cloud SDK (gcloud)](https://cloud.google.com/sdk/docs/install) — the CLI will offer to install it if missing
+- **Node.js 18+**
+- **Google Cloud SDK (`gcloud`)** — the CLI will offer to install it if it's missing
 - A Google account with permission to create GCP projects
-- Billing enabled on the project (required for some APIs)
+- Billing enabled on the project (some APIs like Chat and Keep require it)
+
+## Re-run friendly
+
+Already set things up partially? Just run it again. The CLI skips:
+- APIs that are already enabled
+- Consent screen if already configured
+- `credentials.json` if it already exists
+- `token.json` if it already exists
+
+## After Setup
+
+You'll have `credentials.json` (and optionally `token.json`) in your working directory. Use them with any Google API client library:
+
+**Node.js:**
+```js
+const { google } = require('googleapis');
+const credentials = require('./credentials.json');
+// You're ready to go
+```
+
+**Python:**
+```python
+from google.oauth2.credentials import Credentials
+creds = Credentials.from_authorized_user_file('token.json')
+# You're ready to go
+```
 
 ## Development
 
 ```bash
+git clone https://github.com/YOUR_USERNAME/ws-api-setup.git
+cd ws-api-setup
 npm install
 npm run build
 node dist/index.js init
 ```
 
-## Resume-friendly
+## Why?
 
-Re-running `ws-api-setup init` on an existing project is safe — it skips already-enabled APIs, existing credentials, and existing tokens.
+Setting up Google Workspace APIs involves:
+- Creating a GCP project
+- Enabling each API individually (there are 14+ of them)
+- Configuring an OAuth consent screen
+- Creating OAuth credentials
+- Downloading the credentials file
+- Running an OAuth flow to get tokens
+
+This does it all in ~60 seconds from your terminal.
 
 ## License
 
